@@ -1,6 +1,7 @@
 import java.util.Map;
 import java.util.Queue;
 import java.util.HashMap;
+import java.util.List;
 
 abstract class LibraryItem{
     private String id;
@@ -198,6 +199,12 @@ class ReturnResult{
     private int dueDay;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////
+class InventoryEntry{
+    private String itemId;
+    String type;
+    String status;
+}
 ///////////////////////////////////////////////////////////////////////////////////////////////
 /* 
 class Library{
@@ -213,12 +220,24 @@ class Library{
 
     public Loan borrowItem(String memberId,String itemId){}
 
+    public ReturnResult returnItem(String itemId){}
 
+    public void reserveItem(String memberId,String itemId){}
 
+    public int advanceDays(int days){}
+
+    public List<LibraryItem> searchItems(String text){}
+
+    public List<Loan> getMemberLoans(String memberId){} 
+
+    public List<Loan> getOverdueLoans(){}
+
+    public List<InventoryEntry> getInventory(){}
 
 
 }
     */
+    
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 public class test {
