@@ -1,4 +1,5 @@
 import java.util.Map;
+import java.util.Queue;
 import java.util.HashMap;
 
 abstract class LibraryItem{
@@ -190,17 +191,34 @@ class Loan{
 
 }
 }
-
+//////////////////////////////////////////////////////////////////////////////////////////////////
+class ReturnResult{
+    private int fine;
+    private Member issuedTo;
+    private int dueDay;
+}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 /* 
 class Library{
     private Map<String,LibraryItem>items;
     private Map<String,Member>members;
-    private Map<String,Loans>
+    private Map<String,Loan>activeLoans;
+    private Map<String,Queue<Member>> reservations;
+    private int currentDay;
+
+    public void addItem(LibraryItem item){}
+
+    public void addMember(Member member){}
+
+    public Loan borrowItem(String memberId,String itemId){}
+
+
+
+
 
 }
-*/
+    */
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 public class test {
