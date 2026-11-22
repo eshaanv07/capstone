@@ -54,7 +54,62 @@ class ReferenceBook extends LibraryItem{
         return "REFERENCE";
     }
 }
+//////////////////////////////////////////////////////////////////////////////////////
 
+abstract class Member{
+
+    private String id;
+    private String name;
+
+    public String getId(){
+        return id;
+    }
+
+    public String getName(){
+        return name;
+    }
+
+    public abstract int getMaxItems();
+
+    public abstract int getLoanPeriodDays();
+}
+
+
+class Student extends Member{
+    
+    public int getMaxItems(){
+        return 3;
+    }
+
+    public int getLoanPeriodDays(){
+        return 14;
+    }
+}
+
+class Staff extends Member{
+    
+    public int getMaxItems(){
+        return 4;
+    }
+
+    public int getLoanPeriodDays(){
+        return 21;
+    }
+}
+
+class Faculty extends Member{
+    
+    public int getMaxItems(){
+        return 5;
+    }
+
+    public int getLoanPeriodDays(){
+        return 30;
+    }
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////
 
 public class test {
     public static void main(String[] args){
