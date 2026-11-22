@@ -1,3 +1,6 @@
+import java.util.Map;
+import java.util.HashMap;
+
 abstract class LibraryItem{
     private String id;
     private String title;
@@ -31,6 +34,7 @@ class Book extends LibraryItem implements Borrowable{
         this.author=author;
     }
 
+    @Override 
     public int getFinePerDay(){
         return 2;
     }
@@ -50,6 +54,7 @@ class Magazine extends LibraryItem implements Borrowable{
         this.issue=issue;
     }
 
+    @Override 
     public int getFinePerDay(){
         return 1;
     }
@@ -151,11 +156,51 @@ class Faculty extends Member{
     }
 }
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////
 
-///////////////////////////////////////////////////////////////////////////////////////////////
-class Library{
+class Loan{
+    private LibraryItem item;
+    private Member member;
+    private int borrowedDay;
+    private int dueDay;
+
+    public Loan(LibraryItem item,Member member,int borrowedDay){
+        this.item=item;
+        this.member=member;
+        this.borrowedDay=borrowedDay;
+        this.dueDay=this.borrowedDay+member.getLoanPeriodDays();
+    }
+
+    public int getDueDay(){
+        return dueDay;
+    }
+
+    public int calculateFine(int today){
+        if(!(item instanceof Borrowable)){
+            return 0;
+        }
+
+        int daysLate=Math.max(0,today-dueDay);
+        Borrowable b=(Borrowable) item;
+        return daysLate*b.getFinePerDay();
+    };
+
+    public boolean isOverdue(int today){
+        return today>dueDay;
 
 }
+}
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+/* 
+class Library{
+    private Map<String,LibraryItem>items;
+    private Map<String,Member>members;
+    private Map<String,Loans>
+
+}
+*/
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 public class test {
