@@ -205,6 +205,46 @@ class InventoryEntry{
     String type;
     String status;
 }
+//////////////////////////////////////////////////////////////////////////////////////////////////
+abstract class LibraryException extends RuntimeException{
+    public LibraryException(String message){
+        super(message);
+    };
+}
+
+
+class InvalidInputException extends LibraryException{
+    public InvalidInputException(String id){
+        super("item "+id+" not found");
+    }
+}
+
+
+class MemberNotFoundException extends LibraryException{
+    public MemberNotFoundException(String id){
+        super("member "+id+" not found");
+    }
+}
+
+class ItemNotOnLoanException extends LibraryException{
+    public ItemNotOnLoanException(String id){
+        super(id+" is on loan");
+    }
+}
+
+class ItemNotAvailableException extends LibraryException{
+    public ItemNotAvailableException(String message){
+        super(message);
+    }
+}
+
+class BorrowLimitExceededException extends LibraryException{
+    public BorrowLimitExceededException(String memberId,int max){
+        super(memberId+" has reached the limit of "+max);
+    }
+}
+
+
 ///////////////////////////////////////////////////////////////////////////////////////////////
 /* 
 class Library{
@@ -214,11 +254,26 @@ class Library{
     private Map<String,Queue<Member>> reservations;
     private int currentDay;
 
-    public void addItem(LibraryItem item){}
+    public Library(){
+        this.items=new HashMap<>();
+        this.members=new HashMap<>();
+        this.activeLoans=new HashMap<>();
+        this.reservations=new HashMap<>();
+        this.currentDay=0;
+    }
 
-    public void addMember(Member member){}
+    public void addItem(LibraryItem item){
+        items.put(item.getId(),item);
+    }
 
-    public Loan borrowItem(String memberId,String itemId){}
+    public void addMember(Member member){
+        members.put(member.getId(),member);
+    }
+
+ 
+    public Loan borrowItem(String memberId,String itemId){
+        if(members.containsKey(memberId)==false) 
+    }
 
     public ReturnResult returnItem(String itemId){}
 
@@ -237,12 +292,19 @@ class Library{
 
 }
     */
+
     
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 public class test {
     public static void main(String[] args){
+    Library library = new Library();
 
+    library.addItem(new Book("B1", "Java", "James"));
+    library.addItem(new Magazine("M1", "Science", "October"));
+
+    library.addMember(new Student("S1", "Aayan"));
+    library.addMember(new Faculty("F1", "Meera"));
     } 
 
 }
