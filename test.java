@@ -1,6 +1,7 @@
 import java.util.Map;
 import java.util.Queue;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 
 abstract class LibraryItem{
@@ -263,6 +264,11 @@ class BorrowLimitExceededException extends LibraryException{
     }
 }
 
+class ReservationNotAllowException extends LibraryException{
+    public ReservationNotAllowException(String message){
+        super(message);
+        }
+}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -343,8 +349,50 @@ class Library{
         return new ReturnResult(fine, null,0);
     }
 
-    public void reserveItem(String memberId,String itemId){}
+    public void reserveItem(String memberId,String itemId){
 
+        if(members.containsKey(memberId)==false){
+            throw new MemberNotFoundException(memberId);
+        }
+
+        if(items.containsKey(itemId)==false){
+            throw new ItemNotFoundException(itemId);
+        }
+
+        Member member=members.get(memberId);
+        LibraryItem item=items.get(itemId);
+
+        if(item instanceof Borrowable==false){
+            throw new ItemNotAvailableException(itemId + " cannot be borrowed");
+        }
+
+        if(activeLoans.containsKey(itemId)==false){
+            throw new ReservationNotAllowException(itemId +" is available");
+        }
+
+        if(activeLoans.get(itemId).getMember().getId().equals(memberId)){
+            throw new ReservationNotAllowException(memberId+" already has "+itemId);
+        }
+
+        Queue<Member>queue=reservations.get(itemId);
+
+        if(queue != null){
+            for(Member m:queue){
+                if(m.getId().equals(memberId)){
+                    throw new ReservationNotAllowException(memberId+" already reserved "+itemId);
+                }
+            }
+        }
+
+        if(queue == null){
+            queue=new LinkedList<>();
+            reservations.put(itemId,queue);
+        }
+
+        queue.add(member);
+
+    }
+    /* 
     public int advanceDays(int days){}
 
     public List<LibraryItem> searchItems(String text){}
@@ -355,8 +403,9 @@ class Library{
 
     public List<InventoryEntry> getInventory(){}
 
-
+*/
 }
+    
     
 
     
