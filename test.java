@@ -205,6 +205,12 @@ class ReturnResult{
     private int fine;
     private Member issuedTo;
     private int dueDay;
+
+    public ReturnResult(int fine,Member issuedTo,int dueDay){
+        this.fine=fine;
+        this.issuedTo=issuedTo;
+        this.dueDay=dueDay;
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -321,7 +327,21 @@ class Library{
         return loan;
     }
 
-    public ReturnResult returnItem(String itemId){}
+    public ReturnResult returnItem(String itemId){
+        if(items.containsKey(itemId)==false){
+            throw new ItemNotFoundException(itemId);
+        }
+
+        if(activeLoans.containsKey(itemId)==false){
+            throw new ItemNotOnLoanException(itemId);
+        }
+
+        Loan loan=activeLoans.get(itemId);
+        int fine=loan.calculateFine(currentDay);
+        activeLoans.remove(itemId);
+
+        return new ReturnResult(fine, null,0);
+    }
 
     public void reserveItem(String memberId,String itemId){}
 
