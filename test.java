@@ -173,6 +173,14 @@ class Loan{
         this.dueDay=this.borrowedDay+member.getLoanPeriodDays();
     }
 
+    public Member getMember(){
+        return member;
+    }
+
+    public LibraryItem getItem(){
+        return item;
+    }
+
     public int getDueDay(){
         return dueDay;
     }
@@ -219,10 +227,15 @@ class InvalidInputException extends LibraryException{
     }
 }
 
-
 class MemberNotFoundException extends LibraryException{
     public MemberNotFoundException(String id){
         super("member "+id+" not found");
+    }
+}
+
+class ItemNotFoundException extends LibraryException{
+    public ItemNotFoundException(String id){
+        super("item "+id+" not found");
     }
 }
 
@@ -246,7 +259,7 @@ class BorrowLimitExceededException extends LibraryException{
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
-/* 
+
 class Library{
     private Map<String,LibraryItem>items;
     private Map<String,Member>members;
@@ -272,7 +285,40 @@ class Library{
 
  
     public Loan borrowItem(String memberId,String itemId){
-        if(members.containsKey(memberId)==false) 
+        if(members.containsKey(memberId)==false){
+            throw new MemberNotFoundException(memberId);
+        }
+
+        if(items.containsKey(itemId)==false){
+            throw new ItemNotFoundException(itemId);
+        }
+
+        Member member=members.get(memberId);
+        LibraryItem item=items.get(itemId);
+
+        if(activeLoans.containsKey(itemId)==true){
+            throw new ItemNotAvailableException(itemId + " is on loan");
+        }
+
+        if(item instanceof Borrowable==false){
+            throw new ItemNotOnLoanException(itemId + " cannot be borrowed");
+        }
+
+
+        int count=0;
+        for(Loan loan:activeLoans.values()){
+            if(loan.getMember().getId().equals(memberId)){
+                count++;
+            }
+        }
+        if(count>=member.getMaxItems()){
+            throw new BorrowLimitExceededException(memberId,member.getMaxItems());
+        }
+
+        Loan loan=new Loan(item,member,currentDay);
+        activeLoans.put(itemId,loan);
+        
+        return loan;
     }
 
     public ReturnResult returnItem(String itemId){}
@@ -291,7 +337,7 @@ class Library{
 
 
 }
-    */
+    
 
     
 
