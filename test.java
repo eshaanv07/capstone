@@ -241,8 +241,8 @@ abstract class LibraryException extends RuntimeException{
 
 
 class InvalidInputException extends LibraryException{
-    public InvalidInputException(String id){
-        super("item "+id+" not found");
+    public InvalidInputException(String message){
+        super(message);
     }
 }
 
@@ -276,8 +276,8 @@ class BorrowLimitExceededException extends LibraryException{
     }
 }
 
-class ReservationNotAllowException extends LibraryException{
-    public ReservationNotAllowException(String message){
+class ReservationNotAllowedException extends LibraryException{
+    public ReservationNotAllowedException(String message){
         super(message);
         }
 }
@@ -415,11 +415,11 @@ class Library{
         }
 
         if(activeLoans.containsKey(itemId)==false){
-            throw new ReservationNotAllowException(itemId +" is available");
+            throw new ReservationNotAllowedException(itemId +" is available");
         }
 
         if(activeLoans.get(itemId).getMember().getId().equals(memberId)){
-            throw new ReservationNotAllowException(memberId+" already has "+itemId);
+            throw new ReservationNotAllowedException(memberId+" already has "+itemId);
         }
 
         Queue<Member>queue=reservations.get(itemId);
@@ -427,7 +427,7 @@ class Library{
         if(queue != null){
             for(Member m:queue){
                 if(m.getId().equals(memberId)){
-                    throw new ReservationNotAllowException(memberId+" already reserved "+itemId);
+                    throw new ReservationNotAllowedException(memberId+" already reserved "+itemId);
                 }
             }
         }
@@ -440,9 +440,17 @@ class Library{
         queue.add(member);
 
     }
-    /* 
-    public int advanceDays(int days){}
+    
+    public int advanceDays(int days){
+        if(days<=0){
+            throw new InvalidInputException("days must be positive");
+        }
 
+        currentDay+=days;
+
+        return currentDay;
+    }
+/* 
     public List<LibraryItem> searchItems(String text){}
 
     public List<Loan> getMemberLoans(String memberId){} 
