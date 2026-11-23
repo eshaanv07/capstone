@@ -3,6 +3,7 @@ import java.util.Queue;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.ArrayList;
 
 abstract class LibraryItem{
     private String id;
@@ -229,8 +230,26 @@ class ReturnResult{
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 class InventoryEntry{
     private String itemId;
-    String type;
-    String status;
+    private String type;
+    private String status;
+
+    public InventoryEntry(String itemId,String type,String status){
+        this.itemId=itemId;
+        this.type=type;
+        this.status=status;
+    }
+
+    public String getItemId(){
+        return itemId;
+    }
+
+    public String getType(){
+        return type;
+    }
+
+    public String getStatus(){
+        return status;
+    }
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////
 abstract class LibraryException extends RuntimeException{
@@ -450,16 +469,103 @@ class Library{
 
         return currentDay;
     }
-/* 
-    public List<LibraryItem> searchItems(String text){}
 
-    public List<Loan> getMemberLoans(String memberId){} 
+    public List<LibraryItem> searchItems(String text){
+        List<LibraryItem>results=new ArrayList<>();
 
-    public List<Loan> getOverdueLoans(){}
+        for(LibraryItem item:items.values()){
+            if(item.getTitle().toLowerCase().contains(text.toLowerCase())){
+                results.add(item);
+            }
+        }
 
-    public List<InventoryEntry> getInventory(){}
+        results.sort((a,b)->a.getTitle().compareToIgnoreCase(b.getTitle()));
 
-*/
+        return results;
+    }
+
+     
+    public List<Loan> getMemberLoans(String memberId){
+
+        if(members.containsKey(memberId)==false){
+            throw new MemberNotFoundException(memberId);
+        }
+
+        List<Loan>results=new ArrayList<>();
+
+        for(Loan loan:activeLoans.values()){
+            if(loan.getMember().getId().equals(memberId)){
+                results.add(loan);
+            }
+        }
+
+        results.sort((a,b)->{
+            int result=Integer.compare(a.getDueDay(),b.getDueDay());
+            if(result==0){
+                result=a.getItem().getId().compareTo(b.getItem().getId());
+            }
+            return result;
+        });
+        return results;
+
+    } 
+
+    public List<Loan> getOverdueLoans(){
+
+        List<Loan>results=new ArrayList<>();
+
+        for(Loan loan:activeLoans.values()){
+            if(loan.isOverdue(currentDay)){
+                results.add(loan);
+            }
+        }
+
+        results.sort((a,b)->{
+
+            int daysLateA=currentDay-a.getDueDay();
+            int daysLateB=currentDay-b.getDueDay();
+
+            int result=Integer.compare(daysLateB,daysLateA);
+
+            if(result==0){
+                result=a.getItem().getId().compareTo(b.getItem().getId());
+            }
+            return result;
+        });
+        return results;
+    }
+
+    public List<InventoryEntry> getInventory(){
+
+        List<InventoryEntry>results=new ArrayList<>();
+
+        for(LibraryItem item:items.values()){
+
+            String status;
+
+            if(item instanceof Borrowable==false){
+                status="NOT_BORROWABLE";
+            }
+
+            else if(activeLoans.containsKey(item.getId())){
+                Loan loan=activeLoans.get(item.getId());
+                status="ON_LOAN"+loan.getMember().getId();
+            }
+
+            else{
+                status="AVAILABLE";
+            }
+
+            InventoryEntry entry=new InventoryEntry(item.getId(),item.getType(),status);
+            results.add(entry);
+
+            results.sort((a,b)->a.getItemId().compareTo(b.getItemId()));
+
+        }
+        return results;
+    }
+
+
 }
     
     
@@ -467,13 +573,18 @@ class Library{
     
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////
+
 public class test {
 
     public static void main(String[] args) {
 
         Library library = new Library();
 
-        System.out.println("========== 1. ADD ITEMS ==========");
+        // ==========================================
+        // 1. ADD ITEMS
+        // ==========================================
+
+        System.out.println("\n========== 1. ADD ITEMS ==========");
 
         library.addItem(new Book("B1", "Java Programming", "James"));
         library.addItem(new Book("B2", "C Programming", "Dennis"));
@@ -486,6 +597,10 @@ public class test {
         System.out.println("Items added successfully.");
 
 
+        // ==========================================
+        // 2. ADD MEMBERS
+        // ==========================================
+
         System.out.println("\n========== 2. ADD MEMBERS ==========");
 
         library.addMember(new Student("S1", "Aayan"));
@@ -496,22 +611,30 @@ public class test {
         System.out.println("Members added successfully.");
 
 
+        // ==========================================
+        // 3. SUCCESSFUL BORROWING
+        // ==========================================
+
         System.out.println("\n========== 3. SUCCESSFUL BORROWING ==========");
 
         try {
-            library.borrowItem("S1", "B1");
-            System.out.println("S1 borrowed B1 successfully.");
+            Loan l1 = library.borrowItem("S1", "B1");
+            System.out.println("S1 borrowed B1. Due day: " + l1.getDueDay());
 
-            library.borrowItem("S1", "B2");
-            System.out.println("S1 borrowed B2 successfully.");
+            Loan l2 = library.borrowItem("S1", "B2");
+            System.out.println("S1 borrowed B2. Due day: " + l2.getDueDay());
 
-            library.borrowItem("S1", "B3");
-            System.out.println("S1 borrowed B3 successfully.");
+            Loan l3 = library.borrowItem("S1", "B3");
+            System.out.println("S1 borrowed B3. Due day: " + l3.getDueDay());
         }
         catch (LibraryException e) {
-            System.out.println(e.getMessage());
+            System.out.println("ERROR: " + e.getMessage());
         }
 
+
+        // ==========================================
+        // 4. BORROW LIMIT
+        // ==========================================
 
         System.out.println("\n========== 4. BORROW LIMIT TEST ==========");
 
@@ -523,6 +646,10 @@ public class test {
         }
 
 
+        // ==========================================
+        // 5. ITEM ALREADY ON LOAN
+        // ==========================================
+
         System.out.println("\n========== 5. ITEM ALREADY ON LOAN ==========");
 
         try {
@@ -533,7 +660,11 @@ public class test {
         }
 
 
-        System.out.println("\n========== 6. REFERENCE BOOK BORROW TEST ==========");
+        // ==========================================
+        // 6. REFERENCE BOOK BORROW TEST
+        // ==========================================
+
+        System.out.println("\n========== 6. REFERENCE BOOK TEST ==========");
 
         try {
             library.borrowItem("S2", "R1");
@@ -542,6 +673,10 @@ public class test {
             System.out.println("Expected error: " + e.getMessage());
         }
 
+
+        // ==========================================
+        // 7. INVALID MEMBER
+        // ==========================================
 
         System.out.println("\n========== 7. INVALID MEMBER TEST ==========");
 
@@ -553,6 +688,10 @@ public class test {
         }
 
 
+        // ==========================================
+        // 8. INVALID ITEM
+        // ==========================================
+
         System.out.println("\n========== 8. INVALID ITEM TEST ==========");
 
         try {
@@ -563,14 +702,21 @@ public class test {
         }
 
 
+        // ==========================================
+        // 9. RESERVATION TESTS
+        // ==========================================
+
         System.out.println("\n========== 9. RESERVATION TESTS ==========");
 
         try {
-            // B1 is currently borrowed by S1.
             library.reserveItem("S2", "B1");
             System.out.println("S2 reserved B1 successfully.");
+        }
+        catch (LibraryException e) {
+            System.out.println(e.getMessage());
+        }
 
-            // Duplicate reservation.
+        try {
             library.reserveItem("S2", "B1");
         }
         catch (LibraryException e) {
@@ -578,7 +724,6 @@ public class test {
         }
 
         try {
-            // Current borrower cannot reserve their own item.
             library.reserveItem("S1", "B1");
         }
         catch (LibraryException e) {
@@ -586,7 +731,6 @@ public class test {
         }
 
         try {
-            // M1 is available, so it cannot be reserved.
             library.reserveItem("S2", "M1");
         }
         catch (LibraryException e) {
@@ -594,7 +738,6 @@ public class test {
         }
 
         try {
-            // Reference books cannot be reserved.
             library.reserveItem("S2", "R1");
         }
         catch (LibraryException e) {
@@ -602,7 +745,11 @@ public class test {
         }
 
 
-        System.out.println("\n========== 10. SUCCESSFUL RETURN ==========");
+        // ==========================================
+        // 10. RETURN WITH AUTOMATIC RESERVATION
+        // ==========================================
+
+        System.out.println("\n========== 10. AUTOMATIC RESERVATION ISSUE ==========");
 
         try {
             ReturnResult result = library.returnItem("B1");
@@ -615,25 +762,264 @@ public class test {
                     "B1 automatically issued to: "
                     + result.getIssuedTo().getId()
                 );
+
                 System.out.println("New due day: " + result.getDueDay());
             }
         }
         catch (LibraryException e) {
-            System.out.println(e.getMessage());
+            System.out.println("ERROR: " + e.getMessage());
         }
 
 
+        // ==========================================
+        // 11. RETURN AFTER AUTOMATIC ISSUE
+        // ==========================================
+
         System.out.println("\n========== 11. RETURN AFTER AUTOMATIC ISSUE ==========");
 
-try {
-    ReturnResult result = library.returnItem("B1");
+        try {
+            ReturnResult result = library.returnItem("B1");
 
-    System.out.println("B1 returned successfully from S2.");
-    System.out.println("Fine: " + result.getFine());
-}
-catch (LibraryException e) {
-    System.out.println("Expected error: " + e.getMessage());
-}
+            System.out.println("B1 returned successfully from S2.");
+            System.out.println("Fine: " + result.getFine());
+
+            if (result.getIssuedTo() == null) {
+                System.out.println("No pending reservation. B1 is available.");
+            }
+        }
+        catch (LibraryException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // 12. SEARCH ITEMS
+        // ==========================================
+
+        System.out.println("\n========== 12. SEARCH ITEMS ==========");
+
+        List<LibraryItem> searchResults =
+            library.searchItems("PROGRAMMING");
+
+        if (searchResults.isEmpty()) {
+            System.out.println("NONE");
+        }
+        else {
+            for (LibraryItem item : searchResults) {
+                System.out.println(
+                    item.getId() + "|" +
+                    item.getType() + "|" +
+                    item.getTitle()
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 13. MEMBER LOANS
+        // ==========================================
+
+        System.out.println("\n========== 13. MEMBER LOANS ==========");
+
+        try {
+            List<Loan> memberLoans = library.getMemberLoans("S1");
+
+            if (memberLoans.isEmpty()) {
+                System.out.println("NONE");
+            }
+            else {
+                for (Loan loan : memberLoans) {
+                    System.out.println(
+                        loan.getItem().getId() + "|" +
+                        loan.getItem().getTitle() + "|" +
+                        loan.getDueDay()
+                    );
+                }
+            }
+        }
+        catch (LibraryException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // 14. ADVANCE SIMULATED TIME
+        // ==========================================
+
+        System.out.println("\n========== 14. ADVANCE DAYS ==========");
+
+        try {
+            int today = library.advanceDays(17);
+            System.out.println("OK today is day " + today);
+        }
+        catch (LibraryException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // 15. OVERDUE LOANS
+        // ==========================================
+
+        System.out.println("\n========== 15. OVERDUE LOANS ==========");
+
+        List<Loan> overdueLoans = library.getOverdueLoans();
+
+        if (overdueLoans.isEmpty()) {
+            System.out.println("NONE");
+        }
+        else {
+            for (Loan loan : overdueLoans) {
+
+                int daysLate = 17 - loan.getDueDay();
+                int fine = loan.calculateFine(17);
+
+                System.out.println(
+                    loan.getItem().getId() + "|" +
+                    loan.getMember().getId() + "|" +
+                    daysLate + "|" +
+                    fine
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 16. RETURN OVERDUE ITEMS
+        // ==========================================
+
+        System.out.println("\n========== 16. RETURN OVERDUE ITEMS ==========");
+
+        try {
+            ReturnResult result = library.returnItem("B2");
+
+            System.out.println("B2 returned successfully.");
+            System.out.println("Fine: " + result.getFine());
+        }
+        catch (LibraryException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+        try {
+            ReturnResult result = library.returnItem("B3");
+
+            System.out.println("B3 returned successfully.");
+            System.out.println("Fine: " + result.getFine());
+        }
+        catch (LibraryException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // 17. OVERDUE AFTER RETURNS
+        // ==========================================
+
+        System.out.println("\n========== 17. OVERDUE AFTER RETURNS ==========");
+
+        overdueLoans = library.getOverdueLoans();
+
+        if (overdueLoans.isEmpty()) {
+            System.out.println("NONE");
+        }
+        else {
+            for (Loan loan : overdueLoans) {
+                System.out.println(loan.getItem().getId());
+            }
+        }
+
+
+        // ==========================================
+        // 18. INVENTORY
+        // ==========================================
+
+        System.out.println("\n========== 18. INVENTORY ==========");
+
+        List<InventoryEntry> inventory = library.getInventory();
+
+        if (inventory.isEmpty()) {
+            System.out.println("NONE");
+        }
+        else {
+            for (InventoryEntry entry : inventory) {
+                System.out.println(
+                    entry.getItemId() + "|" +
+                    entry.getType() + "|" +
+                    entry.getStatus()
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 19. MEMBER LOANS AFTER RETURNS
+        // ==========================================
+
+        System.out.println("\n========== 19. MEMBER LOANS AFTER RETURNS ==========");
+
+        List<Loan> remainingLoans = library.getMemberLoans("S1");
+
+        if (remainingLoans.isEmpty()) {
+            System.out.println("NONE");
+        }
+        else {
+            for (Loan loan : remainingLoans) {
+                System.out.println(
+                    loan.getItem().getId() + "|" +
+                    loan.getItem().getTitle() + "|" +
+                    loan.getDueDay()
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 20. INVALID ADVANCE TEST
+        // ==========================================
+
+        System.out.println("\n========== 20. INVALID ADVANCE TEST ==========");
+
+        try {
+            library.advanceDays(-5);
+        }
+        catch (LibraryException e) {
+            System.out.println("Expected error: " + e.getMessage());
+        }
+
+        try {
+            library.advanceDays(0);
+        }
+        catch (LibraryException e) {
+            System.out.println("Expected error: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // 21. INVALID RETURN TESTS
+        // ==========================================
+
+        System.out.println("\n========== 21. INVALID RETURN TESTS ==========");
+
+        try {
+            library.returnItem("B99");
+        }
+        catch (LibraryException e) {
+            System.out.println("Expected error: " + e.getMessage());
+        }
+
+        try {
+            library.returnItem("B2");
+        }
+        catch (LibraryException e) {
+            System.out.println("Expected error: " + e.getMessage());
+        }
+
+
+        // ==========================================
+        // ALL TESTS COMPLETED
+        // ==========================================
+
         System.out.println("\n========== ALL TESTS COMPLETED ==========");
     }
 }
+
