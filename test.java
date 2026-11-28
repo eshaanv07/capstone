@@ -1,5 +1,6 @@
 import java.util.Map;
 import java.util.Queue;
+import java.util.Scanner;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -571,7 +572,34 @@ class Library{
     
 
     
+///////////////////////////////////////////////////////////////////////////////////////////////
+class InputValidator{} //unused class
+///////////////////////////////////////////////////////////////////////////////////////////////
 
+class CommandProcessor{
+    private Library library;
+    
+    public CommandProcessor(){
+        library=new Library();
+    }
+
+    public void run(){
+        Scanner sc=new Scanner(System.in);
+
+        while(sc.hasNextLine()){
+            String line=sc.nextLine();
+
+            try{
+                processLine(line);
+            }
+            catch(LibraryException e){
+                System.out.println("ERROR "+e.getMessage());
+            }
+        }
+    }
+
+    public void processLine(String line){}
+}
 /////////////////////////////////////////////////////////////////////////////////////////////////////
 
 public class test {
